@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ziom.me — Abdul Moiz Khokhar | cybercore 1984</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #02030a;
+      --bg-grid: #050a1f;
+      --blue-glow: #1b3bff;
+      --blue-deep: #000b6b;
+      --blue-title: #000080;
+      --pink-neon: #ff1e8a;
+      --cyan-neon: #2ee6ff;
+      --win-silver: #c8c8c8;
+      --win-light: #ffffff;
+      --win-dark: #5a5a5a;
+      --retro-body-font: "VT323", "Courier New", "Lucida Console", Consolas, monospace;
+      --pixel-font: "Silkscreen", "Courier New", "Lucida Console", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      color: #f8fafc;
+      font-family: var(--retro-body-font);
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Custom Cyber Cursor (Desktop) */
+    @media (pointer: fine) {
+      body, a, button { cursor: none !important; }
+      #cyber-cursor { display: block; }
+    }
+    @media (pointer: coarse) {
+      #cyber-cursor { display: none !important; }
+    }
+    #cyber-cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 22px; height: 22px;
+      pointer-events: none;
+      z-index: 999999;
+      transform: translate(-2px, -2px);
+      filter: drop-shadow(0 0 6px var(--cyan-neon));
+      transition: transform 0.06s ease;
+    }
+    #cyber-cursor.click { transform: translate(-2px, -2px) scale(0.8); }
+
+    /* ================= STARFIELD OUTER CANVAS ================= */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 28% 72%, #7dd3fc, transparent),
+        radial-gradient(1px 1px at 44% 33%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 67% 84%, #ff1e8a, transparent),
+        radial-gradient(1px 1px at 82% 24%, #fff, transparent),
+        radial-gradient(1px 1px at 91% 56%, #2ee6ff, transparent),
+        radial-gradient(1.5px 1.5px at 7% 90%, #fff, transparent);
+      background-size: 280px 280px;
+      animation: twinkleMove 30s linear infinite;
+      opacity: 0.75;
+    }
+    @keyframes twinkleMove {
+      from { background-position: 0 0; }
+      to { background-position: 280px 280px; }
+    }
+
+    /* Subtle CRT Scanline Overlay */
+    body.crt-on::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,0) 0px,
+        rgba(0,0,0,0) 2px,
+        rgba(0, 10, 40, 0.25) 3px
+      );
+      pointer-events: none;
+      z-index: 99990;
+    }
+
+    /* ================= BOOT OVERLAY ================= */
+    #boot-screen {
+      position: fixed;
+      inset: 0;
+      background: #02030a;
+      z-index: 100000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    #boot-screen.hidden {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .boot-box {
+      border: 2px solid var(--blue-glow);
+      box-shadow: 0 0 28px rgba(27, 59, 255, 0.55), inset 0 0 20px rgba(27, 59, 255, 0.25);
+      background: var(--bg-grid);
+      padding: 28px 24px;
+      max-width: 360px;
+      width: 100%;
+    }
+    .boot-title {
+      font-family: var(--pixel-font);
+      color: var(--pink-neon);
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-shadow: 2px 2px 0 var(--blue-glow);
+      margin-bottom: 10px;
+    }
+    .boot-bar-wrap {
+      width: 100%;
+      height: 18px;
+      background: #020410;
+      border: 2px inset #4c6ef5;
+      padding: 2px;
+      margin: 16px 0 12px;
+      overflow: hidden;
+    }
+    .boot-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #001aff, #2ee6ff, #ff1e8a);
+      animation: bootFill 1.8s steps(14) forwards;
+    }
+    @keyframes bootFill {
+      to { width: 100%; }
+    }
+
+    /* ================= AD WARNING POPUP WITH BIG X ================= */
+    #ad-warning-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 2, 18, 0.72);
+      z-index: 98000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #ad-warning-backdrop.open {
+      display: flex;
+    }
+    .ad-warning-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--win-silver);
+      border-top: 3px solid #ffffff;
+      border-left: 3px solid #ffffff;
+      border-right: 3px solid #333333;
+      border-bottom: 3px solid #333333;
+      box-shadow: 8px 8px 0 #000, 0 0 28px rgba(255, 30, 138, 0.45);
+      color: #111;
+      animation: modalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ad-titlebar {
+      background: linear-gradient(90deg, #990000 0%, #ff1e8a 100%);
+      color: #fff;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--pixel-font);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .big-close-x {
+      width: 44px;
+      height: 44px;
+      background: #ff2a2a;
+      color: #fff;
+      font-family: var(--pixel-font);
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 3px solid #ffb3b3;
+      border-left: 3px solid #ffb3b3;
+      border-right: 3px solid #660000;
+      border-bottom: 3px solid #660000;
+      box-shadow: 2px 2px 0 #000;
+      transition: transform 0.1s, background 0.12s;
+      flex-shrink: 0;
+    }
+    .big-close-x:hover {
+      background: #ff0000;
+      transform: scale(1.08);
+    }
+    .big-close-x:active {
+      border-top: 3px solid #660000;
+      border-left: 3px solid #660000;
+      border-right: 3px solid #ffb3b3;
+      border-bottom: 3px solid #ffb3b3;
+      transform: scale(0.95);
+    }
+    .ad-body {
+      padding: 18px 16px;
+      min-height: 135px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .ad-blank-msg {
+      background: #ffffff;
+      border: 2px inset #808080;
+      padding: 26px 14px;
+      text-align: center;
+      font-family: var(--pixel-font);
+      font-size: 1.05rem;
+      color: #000080;
+      font-weight: 700;
+      animation: modalPop 0.2s ease;
+    }
+
+    /* ================= TOP HEADER + MARQUEE ================= */
+    .top-chrome {
+      position: sticky;
+      top: 0;
+      z-index: 5000;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 8px 8px 0;
+    }
+
+    .cyber-window-frame {
+      border: 2px solid #2648ff;
+      box-shadow:
+        0 0 16px rgba(27, 59, 255, 0.65),
+        inset 0 0 0 2px #091352;
+      background: #03071d;
+    }
+
+    .top-nav-bar {
+      background: linear-gradient(180deg, #071470 0%, #030a45 100%);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #2648ff;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hamburger-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #fff;
+      font-size: 1.35rem;
+      line-height: 1;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.15s;
+    }
+    .hamburger-btn span {
+      display: block;
+      width: 20px;
+      height: 2.5px;
+      background: #fff;
+      box-shadow: 0 0 6px var(--cyan-neon);
+    }
+    .hamburger-btn:active { transform: scale(0.9); }
+
+    .site-domain {
+      font-family: var(--pixel-font);
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      letter-spacing: 0.04em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Marquee Strip */
+    .marquee-strip {
+      background: #020412;
+      border-top: 1px solid #162a9c;
+      padding: 6px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-family: var(--pixel-font);
+      font-size: 0.78rem;
+      color: var(--cyan-neon);
+    }
+    .marquee-track {
+      display: inline-block;
+      animation: marqueeScroll 14s linear infinite;
+    }
+    .marquee-track span {
+      margin: 0 26px;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ================= SLIDE-OUT DIRECTORY DRAWER ================= */
+    #drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 2, 16, 0.78);
+      backdrop-filter: blur(3px);
+      z-index: 8000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #directory-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(320px, 84vw);
+      background: #040a36;
+      border-right: 2px solid #2b50ff;
+      box-shadow: 6px 0 30px rgba(27, 59, 255, 0.55);
+      z-index: 9000;
+      transform: translateX(-105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    #directory-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      background: #020842;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #2648ff;
+      font-family: var(--pixel-font);
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    .pixel-close {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-family: var(--pixel-font);
+      font-size: 1.05rem;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pixel-close:hover {
+      background: var(--pink-neon);
+      border-color: var(--pink-neon);
+    }
+
+    .drawer-list {
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--pink-neon);
+      text-decoration: none;
+      font-family: var(--pixel-font);
+      font-size: 0.9rem;
+      transition: padding-left 0.18s, color 0.18s;
+      background: transparent;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      width: 100%;
+      text-align: left;
+    }
+    .drawer-link:hover {
+      padding-left: 12px;
+      color: #fff;
+    }
+    .drawer-link.active-home {
+      color: #fff;
+    }
+    .cyan-sq {
+      width: 8px;
+      height: 8px;
+      background: var(--cyan-neon);
+      box-shadow: 0 0 8px var(--cyan-neon);
+      flex-shrink: 0;
+    }
+
+    .drawer-section-label {
+      padding: 22px 6px 8px;
+      font-family: var(--pixel-font);
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .drawer-ext {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--cyan-neon);
+      text-decoration: none;
+      font-family: var(--pixel-font);
+      font-size: 0.85rem;
+      transition: padding-left 0.18s, background 0.18s;
+    }
+    .drawer-ext:hover {
+      padding-left: 12px;
+      background: rgba(46, 230, 255, 0.08);
+    }
+
+    /* ================= MAIN CYBERCORE CONTAINER ================= */
+    .main-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      margin: 14px auto 0;
+      padding: 0 12px 48px;
+    }
+
+    .cyber-panel {
+      position: relative;
+      background-color: #040921;
+      background-image:
+        linear-gradient(rgba(30, 64, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 64, 255, 0.16) 1px, transparent 1px),
+        radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px, 28px 28px, 6px 6px;
+      border: 2px solid #1d42ff;
+      box-shadow:
+        0 0 24px rgba(27, 59, 255, 0.45),
+        inset 0 0 18px rgba(10, 25, 110, 0.65);
+      padding: 24px 18px 28px;
+    }
+
+    /* Corner L-Bracket Reticles */
+    .corner-tl, .corner-tr, .corner-bl, .corner-br {
+      position: fixed;
+      width: 18px;
+      height: 18px;
+      border-color: rgba(148, 163, 184, 0.45);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .corner-tl { top: 6px; left: 6px; border-width: 1.5px 0 0 1.5px; }
+    .corner-tr { top: 6px; right: 6px; border-width: 1.5px 1.5px 0 0; }
+    .corner-bl { bottom: 6px; left: 6px; border-width: 0 0 1.5px 1.5px; }
+    .corner-br { bottom: 6px; right: 6px; border-width: 0 1.5px 1.5px 0; }
+
+    /* Pixel Neon Headings */
+    .pixel-heading {
+      font-family: var(--pixel-font);
+      font-size: clamp(1.5rem, 5.2vw, 2.1rem);
+      font-weight: 700;
+      color: var(--pink-neon);
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      text-shadow:
+        2px 2px 0 #1e3aff,
+        0 0 16px rgba(255, 30, 138, 0.45);
+      display: inline-block;
+    }
+    .pixel-heading.glitch:hover {
+      animation: glitchJitter 0.3s infinite;
+    }
+    @keyframes glitchJitter {
+      0% { transform: translate(0); text-shadow: 2px 0 var(--cyan-neon), -2px 0 var(--pink-neon); }
+      50% { transform: translate(-2px, 1px); text-shadow: -2px 0 var(--cyan-neon), 2px 0 var(--pink-neon); }
+      100% { transform: translate(1px, -1px); text-shadow: 2px 0 var(--pink-neon); }
+    }
+
+    .bio-copy {
+      font-family: var(--retro-body-font);
+      font-size: 1.32rem;
+      line-height: 1.42;
+      color: #f1f5f9;
+      margin: 0 0 14px;
+    }
+
+    .cyber-link {
+      color: var(--cyan-neon);
+      text-decoration: none;
+      border-bottom: 2px dotted var(--cyan-neon);
+      padding-bottom: 1px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .cyber-link:hover {
+      background: rgba(46, 230, 255, 0.15);
+      color: #fff;
+    }
+
+    /* ================= TACTILE RETRO OS BUTTONS ================= */
+    .retro-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--win-silver);
+      color: #000080;
+      font-family: var(--pixel-font);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 9px 14px;
+      text-decoration: none;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 1px 1px 0 #000;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .retro-btn:hover {
+      background: #dfdfdf;
+      transform: translateY(-2px);
+    }
+    .retro-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      transform: translateY(1px);
+    }
+    .retro-btn.primary {
+      background: linear-gradient(180deg, #e2e8f0, #cbd5e1);
+      color: #000080;
+    }
+    .retro-btn.mini {
+      padding: 4px 8px;
+      font-size: 0.68rem;
+    }
+
+    /* ================= OLD RETRO FOLDER FOR PROJECTS ================= */
+    .projects-section {
+      margin-top: 32px;
+      padding-top: 8px;
+    }
+
+    .old-folder-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(4, 12, 54, 0.85);
+      border: 1.5px solid #2b50ff;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      box-shadow: inset 0 0 14px rgba(27, 59, 255, 0.25);
+    }
+
+    .old-folder-trigger {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: 1px dashed transparent;
+      padding: 6px 10px;
+      color: #fff;
+      text-align: left;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .old-folder-trigger:hover {
+      border-color: var(--cyan-neon);
+      background: rgba(46, 230, 255, 0.08);
+      transform: translateY(-2px);
+    }
+    .old-folder-icon {
+      width: 52px;
+      height: 46px;
+      flex-shrink: 0;
+      filter: drop-shadow(2px 3px 0 #000);
+      transition: transform 0.25s ease;
+    }
+    .old-folder-trigger:hover .old-folder-icon {
+      transform: scale(1.1) rotate(-4deg);
+    }
+    .folder-meta strong {
+      display: block;
+      font-family: var(--pixel-font);
+      font-size: 0.86rem;
+      color: #fde047;
+    }
+    .folder-meta span {
+      font-family: var(--retro-body-font);
+      font-size: 1.05rem;
+      color: #94a3b8;
+    }
+
+    /* Classic Old Explorer Window Wrapper */
+    #old-folder-explorer {
+      background: var(--win-silver);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #333333;
+      border-bottom: 2px solid #333333;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.65);
+      margin-bottom: 22px;
+      overflow: hidden;
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #old-folder-explorer.collapsed {
+      max-height: 36px;
+    }
+    #old-folder-explorer:not(.collapsed) {
+      max-height: 2200px;
+    }
+
+    .explorer-titlebar {
+      background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+      color: #fff;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--pixel-font);
+      font-size: 0.78rem;
+    }
+    .explorer-pathbar {
+      background: #e2e2e2;
+      border-bottom: 1px solid #808080;
+      padding: 6px 10px;
+      font-family: var(--retro-body-font);
+      font-size: 1.05rem;
+      color: #111;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .explorer-address {
+      flex: 1;
+      background: #fff;
+      border: 1px inset #808080;
+      padding: 2px 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .explorer-body {
+      padding: 14px;
+      background: #dcdcdc;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ================= RETRO BEVEL PROJECT WINDOW CARDS ================= */
+    .win-project-card {
+      background: var(--win-silver);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 2px 2px 0 #000;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+    .win-project-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .win-card-header {
+      background: #000080;
+      color: #fff;
+      padding: 6px 10px;
+      font-family: var(--pixel-font);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .win-card-inner {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 14px;
+      align-items: center;
+      color: #111827;
+    }
+
+    @media (max-width: 520px) {
+      .win-card-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Animated Mini Previews Inside Project Cards */
+    .mini-preview {
+      height: 110px;
+      border: 2px inset #808080;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .preview-netfilla {
+      background: radial-gradient(circle at 50% 35%, #dc2626, #3b0404 70%, #09090b);
+      color: #fff;
+    }
+    .nf-bars {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 6px;
+      opacity: 0.45;
+      animation: nfFloat 4s ease-in-out infinite;
+    }
+    .nf-bars div {
+      background: linear-gradient(135deg, #ef4444, #7f1d1d);
+      border-radius: 3px;
+    }
+    @keyframes nfFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .nf-badge {
+      position: relative;
+      z-index: 2;
+      font-family: var(--pixel-font);
+      font-size: 0.85rem;
+      color: #fff;
+      text-shadow: 0 0 10px #ef4444;
+      background: rgba(0,0,0,0.65);
+      padding: 4px 8px;
+      border: 1px solid #ef4444;
+    }
+    .nf-live {
+      position: relative;
+      z-index: 2;
+      margin-top: 5px;
+      font-family: var(--pixel-font);
+      font-size: 0.56rem;
+      background: #ef4444;
+      color: #fff;
+      padding: 2px 6px;
+      animation: pulseBadge 1.5s infinite;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .preview-nass {
+      background: linear-gradient(180deg, #ff7e5f 0%, #feb47b 52%, #240b36 52.5%, #12051d 100%);
+      color: #fff;
+    }
+    .lahore-road {
+      position: absolute;
+      bottom: 14px;
+      width: 200%;
+      height: 3px;
+      background: repeating-linear-gradient(90deg, #facc15 0 14px, transparent 14px 28px);
+      animation: roadZip 0.7s linear infinite;
+    }
+    @keyframes roadZip {
+      from { transform: translateX(0); }
+      to { transform: translateX(-28px); }
+    }
+    .rickshaw-bounce {
+      position: relative;
+      z-index: 2;
+      font-size: 2rem;
+      animation: bounceGame 0.4s ease-in-out infinite alternate;
+    }
+    @keyframes bounceGame {
+      from { transform: translateY(0) rotate(-2deg); }
+      to { transform: translateY(-6px) rotate(3deg); }
+    }
+    .nass-tag {
+      position: relative;
+      z-index: 2;
+      font-family: var(--pixel-font);
+      font-size: 0.56rem;
+      background: #facc15;
+      color: #111;
+      padding: 2px 6px;
+      border: 1.5px solid #111;
+    }
+
+    .proj-desc {
+      margin: 0 0 12px;
+      font-family: var(--retro-body-font);
+      font-size: 1.22rem;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .proj-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ================= SKILLS & INTERESTS ================= */
+    .skills-section {
+      margin-top: 34px;
+    }
+
+    .skill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .cyber-card {
+      background: rgba(6, 15, 58, 0.85);
+      border: 1.5px solid #2648ff;
+      padding: 14px;
+      box-shadow: inset 0 0 14px rgba(27, 59, 255, 0.22);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .cyber-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan-neon);
+    }
+
+    .cyber-card h3 {
+      margin: 0 0 10px;
+      font-family: var(--pixel-font);
+      font-size: 0.82rem;
+      color: var(--cyan-neon);
+    }
+
+    .skill-pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .skill-pill {
+      font-family: var(--retro-body-font);
+      font-size: 1.05rem;
+      padding: 2px 9px;
+      background: #020833;
+      border: 1px solid #3b82f6;
+      color: #e2e8f0;
+    }
+
+    /* ================= GALLERY / ORNATE FRAMES ================= */
+    .frames-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 480px) {
+      .frames-row { gap: 8px; }
+    }
+    .ornate-frame {
+      border: 4px ridge #2b50ff;
+      box-shadow: 0 0 12px rgba(43, 80, 255, 0.55), inset 0 0 10px rgba(46, 230, 255, 0.35);
+      background: #02061c;
+      padding: 8px;
+      text-align: center;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ornate-frame:hover {
+      transform: scale(1.05) rotate(-1deg);
+    }
+    .ornate-art {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #0e1e6e, #020517);
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+    .ornate-caption {
+      font-family: var(--pixel-font);
+      font-size: 0.6rem;
+      color: var(--cyan-neon);
+    }
+
+    /* ================= FOOTER / CONTACT SECTION ================= */
+    .footer-cta {
+      text-align: center;
+      padding: 42px 16px 32px;
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer-cta h2 {
+      font-family: var(--pixel-font);
+      font-size: clamp(1.8rem, 6.5vw, 2.5rem);
+      color: var(--pink-neon);
+      margin: 0 0 14px;
+      text-shadow: 0 0 18px rgba(255, 30, 138, 0.5);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* ================= MODAL POPUPS ================= */
+    .cyber-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 2, 14, 0.82);
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .cyber-modal-backdrop.open {
+      display: flex;
+    }
+    .cyber-modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--win-silver);
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #333;
+      border-bottom: 2px solid #333;
+      box-shadow: 6px 6px 0 #000;
+      color: #111;
+      animation: modalPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-body {
+      padding: 16px;
+    }
+    .retro-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 2px inset #808080;
+      background: #fff;
+      font-family: var(--retro-body-font);
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    /* Notification Toast */
+    #cyber-toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #040a36;
+      border: 2px solid var(--cyan-neon);
+      box-shadow: 0 0 18px rgba(46, 230, 255, 0.45);
+      color: #fff;
+      font-family: var(--pixel-font);
+      font-size: 0.75rem;
+      padding: 10px 14px;
+      z-index: 99000;
+      display: none;
+      max-width: 290px;
+    }
+  </style>
+</head>
+<body class="crt-on">
+
+  <!-- Custom Cursor -->
+  <div id="cyber-cursor">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M4 2L19 13.5L11.8 14.8L15.2 21.2L12.5 22.5L9.1 16L4 20V2Z" fill="#2ee6ff" stroke="#02030a" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div id="starfield"></div>
+  <div class="corner-tl"></div>
+  <div class="corner-tr"></div>
+  <div class="corner-bl"></div>
+  <div class="corner-br"></div>
+
+  <!-- Retro Boot Screen -->
+  <div id="boot-screen">
+    <div class="boot-box">
+      <div class="boot-title">ziom.me 1984</div>
+      <div style="font-family:var(--retro-body-font);font-size:1.15rem;color:#94a3b8;">
+        loading cybercore // pakistan
+      </div>
+      <div class="boot-bar-wrap">
+        <div class="boot-bar-fill"></div>
+      </div>
+      <button class="retro-btn" onclick="skipBoot()">[ enter ziom.me -&gt; ]</button>
+    </div>
+  </div>
+
+  <!-- SHORT AD WARNING POPUP WITH BIG CLOSE X -->
+  <div id="ad-warning-backdrop">
+    <div class="ad-warning-box" id="ad-warning-box">
+      <div class="ad-titlebar">
+        <span>⚠ AD WARNING // ZIOM.ME</span>
+        <button class="big-close-x" id="ad-big-x" aria-label="Close ad warning" onclick="closeAdWithSurprise()">X</button>
+      </div>
+      <div class="ad-body" id="ad-warning-body">
+        <div style="font-family:var(--pixel-font);font-size:0.86rem;color:#990000;margin-bottom:8px;">
+          [!] BADDIE ALERT [!]
+        </div>
+        <p style="margin:0 0 12px;font-family:var(--retro-body-font);font-size:1.28rem;line-height:1.25;color:#111;">
+          100% BADDIE VIBES DETECTED! Unauthorized aura levels on this retro screen... press the big <strong>X</strong> to close!
+        </p>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="retro-btn" onclick="closeAdWithSurprise()">close ad [X]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-out Directory Drawer -->
+  <div id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <aside id="directory-drawer">
+    <div class="drawer-header">
+      <span>directory</span>
+      <button class="pixel-close" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <div class="drawer-list">
+      <a href="#home" class="drawer-link active-home" onclick="toggleDrawer(false)">
+        <span class="cyan-sq"></span> [home]
+      </a>
+      <a href="#about" class="drawer-link" onclick="toggleDrawer(false)">
+        <span class="cyan-sq"></span> about
+      </a>
+      <a href="#projects" class="drawer-link" onclick="toggleDrawer(false); openOldFolder(true);">
+        <span class="cyan-sq"></span> projects
+      </a>
+      <a href="#skills" class="drawer-link" onclick="toggleDrawer(false)">
+        <span class="cyan-sq"></span> skills
+      </a>
+      <button class="drawer-link" onclick="toggleDrawer(false); openContactModal();">
+        <span class="cyan-sq"></span> contact
+      </button>
+
+      <div class="drawer-section-label">more links</div>
+
+      <a href="https://netfilla.site/" target="_blank" rel="noopener noreferrer" class="drawer-ext">
+        <span>🍿</span> netfilla.site
+      </a>
+      <a href="https://myv7x.github.io/NASS-POTT-NASS/" target="_blank" rel="noopener noreferrer" class="drawer-ext">
+        <span>🛺</span> nass pott nass
+      </a>
+      <button class="drawer-ext" style="background:none;border-top:none;border-left:none;border-right:none;width:100%;text-align:left;" onclick="toggleDrawer(false); toggleCRT();">
+        <span>📺</span> toggle crt scanlines
+      </button>
+      <button class="drawer-ext" style="background:none;border-top:none;border-left:none;border-right:none;width:100%;text-align:left;" onclick="toggleDrawer(false); openTerminalModal();">
+        <span>💻</span> open ziom_cmd.exe
+      </button>
+      <button class="drawer-ext" style="background:none;border-top:none;border-left:none;border-right:none;width:100%;text-align:left;" onclick="toggleDrawer(false); openAdWarning();">
+        <span>⚠</span> show ad warning
+      </button>
+    </div>
+  </aside>
+
+  <!-- Sticky Top Window Chrome + Marquee -->
+  <header class="top-chrome" id="home">
+    <div class="cyber-window-frame">
+      <div class="top-nav-bar">
+        <div class="nav-left">
+          <button class="hamburger-btn" aria-label="Open directory" onclick="toggleDrawer(true)">
+            <span></span><span></span><span></span>
+          </button>
+          <span class="site-domain">ziom.me</span>
+        </div>
+        <div class="header-actions">
+          <button class="retro-btn mini" onclick="toggleSound()" id="sound-toggle">🔊 SFX</button>
+          <button class="retro-btn mini" onclick="openContactModal()">✉️</button>
+        </div>
+      </div>
+      <div class="marquee-strip">
+        <div class="marquee-track">
+          <span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span>
+          <span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span><span>welcome</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Cybercore Container -->
+  <main class="main-wrap">
+    <div class="cyber-panel">
+
+      <!-- ABOUT SECTION -->
+      <section id="about">
+        <h1 class="pixel-heading glitch">hi, i'm ziom.</h1>
+
+        <p class="bio-copy">
+          i’m <strong>Abdul Moiz Khokhar</strong> — an e-commerce &amp; web development enthusiast from
+          <a href="#skills" class="cyber-link">pakistan</a>.
+        </p>
+
+        <p class="bio-copy">
+          i love creating websites, crafting interactive digital experiences, building entertainment platforms like
+          <a href="https://netfilla.site/" target="_blank" rel="noopener noreferrer" class="cyber-link">netfilla</a>,
+          and experimenting with chaotic creative ideas like
+          <a href="https://myv7x.github.io/NASS-POTT-NASS/" target="_blank" rel="noopener noreferrer" class="cyber-link">nass pott nass</a>.
+        </p>
+
+        <p class="bio-copy">
+          this site is my cyber-nostalgic desktop from 1984/2026 — blending classic beveled OS windows with neon grid energy.
+        </p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
+          <button class="retro-btn primary" onclick="scrollToProjectsAndOpen()">📂 open projects folder -&gt;</button>
+          <button class="retro-btn" onclick="openContactModal()">✉️ contact ziom -&gt;</button>
+          <button class="retro-btn" onclick="openTerminalModal()">💻 run ziom_cmd</button>
+        </div>
+      </section>
+
+      <!-- PROJECTS SECTION WITH OLD RETRO FOLDER + BEVEL CARDS -->
+      <section id="projects" class="projects-section">
+        <h2 class="pixel-heading glitch">projects</h2>
+
+        <!-- Old Retro Folder Trigger -->
+        <div class="old-folder-bar">
+          <button class="old-folder-trigger" onclick="toggleOldFolder()">
+            <svg class="old-folder-icon" viewBox="0 0 64 56">
+              <path d="M4 10H24L30 16H60V50H4V10Z" fill="#d97706" stroke="#111" stroke-width="3"/>
+              <path d="M4 18H60V50H4V18Z" fill="#facc15" stroke="#111" stroke-width="3"/>
+              <line x1="7" y1="21" x2="57" y2="21" stroke="#fef08a" stroke-width="3"/>
+              <rect x="12" y="28" width="18" height="4" fill="#ca8a04"/>
+            </svg>
+            <div class="folder-meta">
+              <strong>C:\ziom\old_projects_folder\</strong>
+              <span id="folder-hint-text">click folder to toggle / explore 2 live builds</span>
+            </div>
+          </button>
+          <button class="retro-btn mini" id="folder-toggle-btn" onclick="toggleOldFolder()">[ - collapse ]</button>
+        </div>
+
+        <!-- Old Explorer Folder Window -->
+        <div id="old-folder-explorer">
+          <div class="explorer-titlebar">
+            <span>📁 Exploring - My_Projects (Old Folder)</span>
+            <button class="retro-btn mini" style="padding:1px 6px;" onclick="toggleOldFolder()">_</button>
+          </div>
+          <div class="explorer-pathbar">
+            <span>Address:</span>
+            <div class="explorer-address">C:\Users\ziom\Desktop\Projects_Folder\</div>
+          </div>
+          <div class="explorer-body">
+
+            <!-- Project 1: NetFilla -->
+            <article class="win-project-card">
+              <div class="win-card-header">
+                <span>netfilla</span>
+                <span style="font-size:0.68rem;color:#93c5fd;">[web app]</span>
+              </div>
+              <div class="win-card-inner">
+                <div class="mini-preview preview-netfilla">
+                  <div class="nf-bars"><div></div><div></div><div></div></div>
+                  <div class="nf-badge">NETFILLA</div>
+                  <div class="nf-live">▶ FREE MOVIES</div>
+                </div>
+                <div>
+                  <p class="proj-desc">
+                    <strong>NetFilla</strong> — a free website to watch movies, designed as a fast, slick entertainment platform.
+                  </p>
+                  <div class="proj-actions">
+                    <a href="https://netfilla.site/" target="_blank" rel="noopener noreferrer" class="retro-btn primary" onclick="playClick()">
+                      🍿 open netfilla.site -&gt;
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Project 2: NASS POTT NASS -->
+            <article class="win-project-card">
+              <div class="win-card-header">
+                <span>nass pott nass</span>
+                <span style="font-size:0.68rem;color:#fde047;">[interactive game]</span>
+              </div>
+              <div class="win-card-inner">
+                <div class="mini-preview preview-nass">
+                  <div class="lahore-road"></div>
+                  <div class="rickshaw-bounce">🛺💨</div>
+                  <div class="nass-tag">LAHORE VIBES</div>
+                </div>
+                <div>
+                  <p class="proj-desc">
+                    <strong>NASS POTT NASS</strong> — a funny interactive game featuring a Punjabi Pakistani Lahore-inspired environment.
+                  </p>
+                  <div class="proj-actions">
+                    <a href="https://myv7x.github.io/NASS-POTT-NASS/" target="_blank" rel="noopener noreferrer" class="retro-btn primary" onclick="playClick()">
+                      🎮 play nass pott nass -&gt;
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <div style="display:flex;justify-content:flex-end;">
+              <button class="retro-btn" onclick="showToast('More experimental builds cooking in Pakistan! 🔥')">see more -&gt;</button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- SKILLS & INTERESTS SECTION -->
+      <section id="skills" class="skills-section">
+        <h2 class="pixel-heading glitch">skills &amp; lab</h2>
+
+        <div class="skill-grid">
+          <div class="cyber-card">
+            <h3>&gt; web development</h3>
+            <div class="skill-pill-wrap">
+              <span class="skill-pill">HTML5 / CSS3</span>
+              <span class="skill-pill">JavaScript</span>
+              <span class="skill-pill">Interactive UI</span>
+              <span class="skill-pill">Browser Games</span>
+            </div>
+          </div>
+
+          <div class="cyber-card">
+            <h3>&gt; e-commerce &amp; ideas</h3>
+            <div class="skill-pill-wrap">
+              <span class="skill-pill">E-Commerce Stores</span>
+              <span class="skill-pill">Digital Products</span>
+              <span class="skill-pill">Entertainment Sites</span>
+              <span class="skill-pill">Creative Experiments</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ornate Pixel Frames -->
+        <h2 class="pixel-heading glitch" style="margin-top:32px;">snapshots</h2>
+        <div class="frames-row">
+          <div class="ornate-frame" onclick="showToast('Pakistan 🇵🇰 — Home base!')">
+            <div class="ornate-art">🇵🇰<span style="font-size:0.65rem;font-family:var(--pixel-font);margin-top:4px;">PAKISTAN</span></div>
+            <div class="ornate-caption">pakistan.jpg</div>
+          </div>
+          <div class="ornate-frame" onclick="window.open('https://netfilla.site/', '_blank')">
+            <div class="ornate-art">🎬<span style="font-size:0.65rem;font-family:var(--pixel-font);margin-top:4px;">NETFILLA</span></div>
+            <div class="ornate-caption">cinema_lab.png</div>
+          </div>
+          <div class="ornate-frame" onclick="window.open('https://myv7x.github.io/NASS-POTT-NASS/', '_blank')">
+            <div class="ornate-art">🛺<span style="font-size:0.65rem;font-family:var(--pixel-font);margin-top:4px;">LAHORE</span></div>
+            <div class="ornate-caption">nass_pott.gif</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- FOOTER CTA -->
+  <footer class="footer-cta" id="contact">
+    <h2>LET'S BUILD</h2>
+    <p style="font-family:var(--retro-body-font);color:#94a3b8;font-size:1.25rem;margin:0 0 18px;">
+      abdul moiz khokhar (ziom) — pakistan
+    </p>
+
+    <div class="footer-links">
+      <button class="retro-btn primary" onclick="openContactModal()">✉️ message ziom</button>
+      <a href="https://netfilla.site/" target="_blank" rel="noopener noreferrer" class="retro-btn">🍿 netfilla.site</a>
+      <a href="https://myv7x.github.io/NASS-POTT-NASS/" target="_blank" rel="noopener noreferrer" class="retro-btn">🎮 nass pott nass</a>
+    </div>
+
+    <div style="margin-top:26px;font-family:var(--pixel-font);font-size:0.78rem;color:var(--cyan-neon);display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <a href="#about" class="cyber-link">about</a> ·
+      <a href="#projects" class="cyber-link">projects</a> ·
+      <a href="#skills" class="cyber-link">skills</a> ·
+      <a href="#contact" class="cyber-link" onclick="openContactModal();return false;">contact</a>
+    </div>
+  </footer>
+
+  <!-- CONTACT MODAL -->
+  <div class="cyber-modal-backdrop" id="contact-modal" onclick="if(event.target===this) closeContactModal()">
+    <div class="cyber-modal">
+      <div class="explorer-titlebar">
+        <span>✉️ Send Message to ziom (Pakistan HQ)</span>
+        <button class="retro-btn mini" style="padding:1px 6px;" onclick="closeContactModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 10px;font-size:1.2rem;">Got a website idea, e-commerce collab, or just want to say salam to Abdul Moiz Khokhar?</p>
+        <form onsubmit="submitContact(event)">
+          <input class="retro-input" id="m-name" type="text" placeholder="Your Name" required />
+          <input class="retro-input" id="m-email" type="email" placeholder="Your Email" required />
+          <textarea class="retro-input" id="m-msg" rows="4" placeholder="Your Message..." required></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="retro-btn" onclick="closeContactModal()">cancel</button>
+            <button type="submit" class="retro-btn primary">send transmission -&gt;</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMINAL EASTER EGG MODAL -->
+  <div class="cyber-modal-backdrop" id="terminal-modal" onclick="if(event.target===this) closeTerminalModal()">
+    <div class="cyber-modal" style="max-width:500px;">
+      <div class="explorer-titlebar">
+        <span>💻 C:\WINDOWS\ziom_cmd.exe</span>
+        <button class="retro-btn mini" style="padding:1px 6px;" onclick="closeTerminalModal()">✕</button>
+      </div>
+      <div style="background:#050814;color:#4ade80;padding:14px;font-family:var(--retro-body-font);font-size:1.15rem;">
+        <div id="cmd-log" style="white-space:pre-wrap;min-height:140px;max-height:220px;overflow-y:auto;margin-bottom:10px;">ziom.me Cybercore [Version 1984]
+Type 'help' for commands (whoami, projects, netfilla, lahore, crt, ad, clear)</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="color:#2ee6ff;">ziom&gt;</span>
+          <input id="cmd-input" type="text" placeholder="enter command..." autocomplete="off" style="flex:1;background:transparent;border:none;color:#fde047;font-family:var(--retro-body-font);font-size:1.15rem;outline:none;" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="cyber-toast"></div>
+
+  <script>
+    // ================= SOUND FX (WEB AUDIO) =================
+    let sfxOn = true;
+    let ctx = null;
+    function beep(freq = 600, dur = 0.06, type = 'square', vol = 0.035) {
+      if (!sfxOn) return;
+      try {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, ctx.currentTime);
+        g.gain.setValueAtTime(vol, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+    function playClick() { beep(740, 0.05, 'triangle', 0.04); }
+    function toggleSound() {
+      sfxOn = !sfxOn;
+      document.getElementById('sound-toggle').textContent = sfxOn ? '🔊 SFX' : '🔇 OFF';
+      if (sfxOn) beep(880, 0.08, 'triangle', 0.05);
+    }
+
+    // ================= BOOT SCREEN =================
+    const bootTimer = setTimeout(skipBoot, 1950);
+    function skipBoot() {
+      clearTimeout(bootTimer);
+      const bs = document.getElementById('boot-screen');
+      if (!bs.classList.contains('hidden')) {
+        bs.classList.add('hidden');
+        beep(523, 0.09, 'triangle', 0.04);
+        setTimeout(() => beep(784, 0.14, 'triangle', 0.04), 90);
+        setTimeout(openAdWarning, 700);
+      }
+    }
+
+    // ================= AD WARNING POPUP & SURPRISE CLOSE =================
+    let adClosing = false;
+    const defaultAdHTML = document.getElementById('ad-warning-body').innerHTML;
+
+    function openAdWarning() {
+      adClosing = false;
+      document.getElementById('ad-warning-body').innerHTML = defaultAdHTML;
+      document.getElementById('ad-warning-backdrop').classList.add('open');
+      beep(920, 0.08, 'square', 0.04);
+    }
+
+    function closeAdWithSurprise() {
+      if (adClosing) return;
+      adClosing = true;
+      beep(660, 0.07, 'triangle', 0.05);
+      setTimeout(() => beep(880, 0.12, 'triangle', 0.05), 80);
+
+      const body = document.getElementById('ad-warning-body');
+      body.innerHTML = `<div class="ad-blank-msg">Kya dekh rahi ho Janeman ??</div>`;
+
+      setTimeout(() => {
+        document.getElementById('ad-warning-backdrop').classList.remove('open');
+        adClosing = false;
+      }, 1600);
+    }
+
+    // ================= CUSTOM CURSOR =================
+    const cur = document.getElementById('cyber-cursor');
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') {
+        cur.style.left = e.clientX + 'px';
+        cur.style.top = e.clientY + 'px';
+      }
+    });
+    document.addEventListener('pointerdown', () => cur.classList.add('click'));
+    document.addEventListener('pointerup', () => cur.classList.remove('click'));
+
+    // ================= DRAWER =================
+    function toggleDrawer(open) {
+      playClick();
+      document.getElementById('directory-drawer').classList.toggle('open', open);
+      document.getElementById('drawer-backdrop').classList.toggle('open', open);
+    }
+
+    // ================= OLD FOLDER TOGGLE =================
+    function toggleOldFolder() {
+      playClick();
+      const exp = document.getElementById('old-folder-explorer');
+      const btn = document.getElementById('folder-toggle-btn');
+      const isCollapsed = exp.classList.toggle('collapsed');
+      btn.textContent = isCollapsed ? '[ + open ]' : '[ - collapse ]';
+    }
+    function openOldFolder(open) {
+      const exp = document.getElementById('old-folder-explorer');
+      const btn = document.getElementById('folder-toggle-btn');
+      if (open) {
+        exp.classList.remove('collapsed');
+        btn.textContent = '[ - collapse ]';
+      }
+    }
+    function scrollToProjectsAndOpen() {
+      openOldFolder(true);
+      document.getElementById('projects').scrollIntoView({ behavior: 'smooth' });
+      playClick();
+    }
+
+    // ================= CRT TOGGLE =================
+    function toggleCRT() {
+      document.body.classList.toggle('crt-on');
+      playClick();
+      showToast(document.body.classList.contains('crt-on') ? 'CRT Scanlines: ON 📺' : 'CRT Scanlines: OFF');
+    }
+
+    // ================= TOAST =================
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('cyber-toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      beep(660, 0.06, 'sine', 0.04);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    // ================= MODALS =================
+    function openContactModal() {
+      playClick();
+      document.getElementById('contact-modal').classList.add('open');
+    }
+    function closeContactModal() {
+      playClick();
+      document.getElementById('contact-modal').classList.remove('open');
+    }
+    function submitContact(e) {
+      e.preventDefault();
+      const name = document.getElementById('m-name').value.trim();
+      closeContactModal();
+      showToast(`Transmission sent! Thanks ${name}, ziom will reply soon 🚀`);
+      e.target.reset();
+    }
+
+    function openTerminalModal() {
+      playClick();
+      document.getElementById('terminal-modal').classList.add('open');
+      setTimeout(() => document.getElementById('cmd-input').focus(), 100);
+    }
+    function closeTerminalModal() {
+      playClick();
+      document.getElementById('terminal-modal').classList.remove('open');
+    }
+
+    // ================= TERMINAL COMMANDS =================
+    const cmdIn = document.getElementById('cmd-input');
+    const cmdLog = document.getElementById('cmd-log');
+    cmdIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const val = cmdIn.value.trim().toLowerCase();
+        cmdIn.value = '';
+        if (!val) return;
+        let out = '';
+        if (val === 'help') out = 'commands: whoami | projects | netfilla | lahore | crt | ad | clear';
+        else if (val === 'whoami') out = 'ziom (Abdul Moiz Khokhar) — Pakistan. E-commerce & Web Dev.';
+        else if (val === 'projects') out = '1. NetFilla (netfilla.site)\n2. NASS POTT NASS (myv7x.github.io/NASS-POTT-NASS/)';
+        else if (val === 'netfilla') { out = 'Opening netfilla.site...'; window.open('https://netfilla.site/', '_blank'); }
+        else if (val === 'lahore') { out = 'Opening NASS POTT NASS... 🛺'; window.open('https://myv7x.github.io/NASS-POTT-NASS/', '_blank'); }
+        else if (val === 'crt') { toggleCRT(); out = 'Toggled CRT scanlines.'; }
+        else if (val === 'ad') { closeTerminalModal(); openAdWarning(); out = 'Opening ad warning...'; }
+        else if (val === 'clear') { cmdLog.textContent = 'Cleared.'; return; }
+        else out = `Unknown command: '${val}'. Try 'help'.`;
+
+        cmdLog.textContent += `\n\nziom> ${val}\n${out}`;
+        cmdLog.scrollTop = cmdLog.scrollHeight;
+        beep(520, 0.04, 'square', 0.03);
+      }
+    });
+  </script>
+</body>
+</html>
